@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  spfx-dev:
+    build: .
+    container_name: spfx-remote-dev
+    ports:
+      - "7223:22"     # SSH
+      - "7321:4321"   # SPFx Workbench HTTPS
+      - "7322:5432"   # SPFx API Server HTTP
+      - "7729:35729"  # Live Reload
+      - "8000:8080"   # Additional dev server
+    volumes:
+      - ./workspace:/workspace:Z  # Z flag para SELinux compatibility
+      - spfx-npm-cache:/home/spfxdev/.npm
+      - spfx-vscode:/home/spfxdev/.vscode-server
+      - spfx-nvm:/home/spfxdev/.nvm
+    environment:
+      - NODE_ENV=development
+      - SPFX_SERVE_HTTPS=false
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    user: "0:0"  # Iniciar como root para permitir cambios de permisos
+
+volumes:
+  spfx-npm-cache:
+    driver: local
+  spfx-vscode:
+    driver: local
+  spfx-nvm:
+    driver: local
